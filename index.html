@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Check-in Tamu</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Poppins:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<style>
+:root{--cream:#faf5ec;--white:#fffdf8;--gold:#a67c3d;--gold2:#d4b06a;--brown:#4a3523;--mut:#8a7560;--line:#e6d9c3;--err:#b3382c;--serif:'Cormorant Garamond',Georgia,serif;--sans:'Poppins',system-ui,sans-serif;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;margin:0}
+body{background:radial-gradient(circle at 50% 0,#fff,var(--cream));min-height:100svh;color:var(--brown);font:400 15px/1.6 var(--sans);display:flex;justify-content:center;padding:24px 18px}
+.card{width:100%;max-width:440px;background:var(--white);border:1px solid var(--line);border-radius:22px;padding:30px 22px;box-shadow:0 14px 40px #a67c3d22;align-self:flex-start;position:relative}
+.card:before{content:"";position:absolute;inset:8px;border:1px solid var(--gold2);border-radius:16px;pointer-events:none;opacity:.6}
+.c{text-align:center}.cap{font-size:11.5px;letter-spacing:.3em;color:var(--gold);text-transform:uppercase}
+h1{font:600 34px/1.15 var(--serif);color:var(--brown);margin:6px 0 4px}
+.orn{color:var(--gold2);letter-spacing:.5em;margin:6px 0 18px}
+label{display:block;font-size:13px;font-weight:500;margin:16px 0 6px}
+input[type=text],input[type=number]{width:100%;font:16px var(--sans);padding:13px 14px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--brown)}
+input:focus{outline:2px solid var(--gold2);border-color:var(--gold2)}
+.opt{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opt button{font:500 14px var(--sans);padding:13px 6px;border-radius:12px;border:1.5px solid var(--line);background:#fff;color:var(--brown);cursor:pointer}
+.opt button.on{background:linear-gradient(135deg,var(--gold2),var(--gold));color:#fff;border-color:var(--gold)}
+.go{width:100%;margin-top:24px;font:500 15px var(--sans);padding:14px;border:0;border-radius:99px;background:linear-gradient(135deg,var(--gold2),var(--gold));color:#fff;cursor:pointer}.go:disabled{opacity:.6}
+.err{color:var(--err);font-size:13px;margin-top:12px;min-height:20px}
+.tk{margin:18px 0 6px;border:1.5px dashed var(--gold2);border-radius:16px;padding:18px;background:var(--cream)}
+.tk .row{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px dashed var(--line);font-size:14px}.tk .row:last-child{border:0}
+.tk .row span{color:var(--mut)}.tk .row b{text-align:right;font-weight:500}
+.ok{display:inline-grid;place-items:center;width:54px;height:54px;border-radius:50%;background:linear-gradient(135deg,var(--gold2),var(--gold));color:#fff;font-size:26px;margin-bottom:6px}
+.note{font-size:12.5px;color:var(--mut);margin-top:12px}
+</style></head>
+<body><div class="card" id="app"></div>
+<script>
+const SB=supabase.createClient('https://qscsbuenpedetzkxdsqx.supabase.co','sb_publishable_gqI3QOmMzGLRluIgrQjR8w_kIR64W-R');
+const KEY='checkin_qr_tiket_v1',$=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const read=()=>{try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}};
+const write=d=>{try{localStorage.setItem(KEY,JSON.stringify(d))}catch(e){}};
+const fmt=t=>new Date(t).toLocaleString('id-ID',{day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'})+' WIB';
+function ticket(d){$('#app').innerHTML=`<div class="c"><div class="ok">✓</div><p class="cap">Tiket Masuk Digital</p><h1>Selamat Datang</h1><p class="orn">❖</p></div>
+ <div class="tk"><div class="row"><span>Nama</span><b>${esc(d.nama)}</b></div><div class="row"><span>Jumlah orang</span><b>${esc(d.jumlah_orang)} orang</b></div><div class="row"><span>Dari</span><b>${esc(d.pihak_mempelai)}</b></div><div class="row"><span>Waktu check-in</span><b>${esc(fmt(d.waktu))}</b></div></div>
+ <p class="note c">Data kamu sudah tercatat. Tunjukkan layar ini jika diminta petugas.</p>`}
+function form(){let pihak='';$('#app').innerHTML=`<div class="c"><p class="cap">Buku Tamu</p><h1>Selamat Datang</h1><p class="orn">❖</p><p class="note" style="margin:-8px 0 0">Silakan isi data berikut untuk check-in.</p></div>
+ <label for="nm">Nama Lengkap</label><input id="nm" type="text" maxlength="80" autocomplete="name" placeholder="Nama kamu">
+ <label for="jm">Berapa Orang yang Hadir (maks. 5)</label><input id="jm" type="number" inputmode="numeric" min="1" max="5" value="1">
+ <label>Dari Mempelai Mana</label><div class="opt" id="op"><button type="button" data-v="Mempelai Pria">Mempelai Pria</button><button type="button" data-v="Mempelai Wanita">Mempelai Wanita</button></div>
+ <button class="go" id="go">Kirim</button><p class="err" id="er"></p>`;
+ $('#op').onclick=e=>{const b=e.target.closest('button');if(!b)return;pihak=b.dataset.v;document.querySelectorAll('#op button').forEach(x=>x.classList.toggle('on',x===b))};
+ $('#go').onclick=async()=>{const nama=$('#nm').value.trim(),n=parseInt($('#jm').value,10),er=$('#er');er.textContent='';
+  if(!nama)return er.textContent='Nama lengkap wajib diisi.';if(!(n>=1&&n<=5))return er.textContent='Jumlah orang maksimal 5 (pilih 1 sampai 5).';if(!pihak)return er.textContent='Pilih dari mempelai mana.';
+  const b=$('#go');b.disabled=true;b.textContent='Mengirim…';const d={nama,jumlah_orang:n,pihak_mempelai:pihak,metode:'qr',waktu:new Date().toISOString()};
+  try{const {error}=await SB.from('checkin_lokasi').insert(d);if(error)throw error;write(d);ticket(d)}
+  catch(e){er.textContent='Gagal mengirim. Periksa sinyal lalu coba lagi.';b.disabled=false;b.textContent='Kirim';console.error(e)}}}
+const s=read();s?ticket(s):form();
+</script></body></html>
